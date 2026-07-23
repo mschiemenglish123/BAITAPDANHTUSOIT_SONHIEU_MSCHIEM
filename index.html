@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Master - Nouns & There is/are</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkGreen: '#065f46',
+                        darkPink: '#db2777',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&family=Nunito:wght@400;600;700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; transition: background 0.3s, color 0.3s; }
+        .font-baloo { font-family: 'Baloo 2', cursive; }
+        .font-nunito { font-family: 'Nunito', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .dark .glass { background: rgba(30, 41, 59, 0.95); }
+        .drag-item { cursor: grab; user-select: none; }
+        .drag-item:active { cursor: grabbing; }
+        .drop-zone { min-height: 180px; transition: all 0.2s; }
+        .drop-zone.drag-over { background-color: rgba(16, 185, 129, 0.1); border-color: #10b981; transform: scale(1.01); }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen pb-12">
+
+    <!-- Custom Modal Alert -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="glass p-6 rounded-3xl shadow-2xl max-w-sm w-full mx-4 border border-slate-200 dark:border-slate-700 text-center space-y-4">
+            <div id="modal-icon" class="text-4xl">💡</div>
+            <h3 id="modal-title" class="text-xl font-bold font-baloo text-pink-600">Thông báo</h3>
+            <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300"></p>
+            <button onclick="closeModal()" class="w-full py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-2xl shadow-md transition-all">Đã hiểu 👍</button>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto p-4 md:p-6">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6 bg-white dark:bg-slate-800 p-4 rounded-3xl shadow-lg border-2 border-emerald-500/20">
+            <div class="flex items-center gap-3 mb-3 md:mb-0">
+                <span class="text-3xl">🌟</span>
+                <h1 class="text-2xl md:text-3xl font-baloo text-emerald-700 dark:text-emerald-400 font-bold">English Grammar Hub</h1>
+            </div>
+            <div class="flex flex-wrap gap-3 items-center">
+                <div id="timer" class="px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-sm md:text-base border border-emerald-300 dark:border-emerald-700">⏱️ Time: 00:00</div>
+                <div id="score-live" class="px-4 py-1.5 rounded-full bg-pink-100 dark:bg-pink-900/50 text-pink-700 dark:text-pink-300 font-bold text-sm md:text-base border border-pink-300 dark:border-pink-700">🎯 Correct: 0</div>
+                <button onclick="toggleTheme()" class="p-2 rounded-full bg-slate-200 dark:bg-slate-700 hover:scale-110 transition-transform">🌙</button>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-4 mb-6 overflow-hidden shadow-inner">
+            <div id="progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar" class="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-thin">
+            <!-- Dynamic sidebar items -->
+        </nav>
+
+        <!-- Main Content Container -->
+        <div id="content" class="glass p-6 md:p-10 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 min-h-[450px] relative">
+            <!-- Dynamic exercise content -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex flex-wrap justify-center gap-3 md:gap-4">
+            <button onclick="prevExercise()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">⬅️ Previous</button>
+            <button onclick="checkCurrentPart()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">✅ Check Part</button>
+            <button onclick="showCurrentAnswer()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">💡 Show Answer</button>
+            <button onclick="showCurrentHint()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">🔍 Hint</button>
+            <button onclick="checkAll()" class="px-6 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-2xl shadow-lg transition-all active:scale-95">⭐ Check All (Finish)</button>
+            <button onclick="resetCurrent()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">🔄 Reset</button>
+            <button onclick="nextExercise()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition-all active:scale-95">Next ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // Custom Alert function to replace alert()
+        function showAlert(message, title = "Thông báo", icon = "💡") {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // Dữ liệu bài tập chuẩn tuyệt đối không thay đổi theo đề gốc
+        const exercises = [
+            {
+                id: 1,
+                title: "EX1",
+                desc: "Đổi sang số nhiều",
+                items: [
+                    { prompt: "a table", ans: "tables", meaning: "một cái bàn → những cái bàn", hint: "Add -s", explanation: "Danh từ thông thường 'table' chỉ cần thêm '-s' thành 'tables'." },
+                    { prompt: "an egg", ans: "eggs", meaning: "một quả trứng → những quả trứng", hint: "Add -s", explanation: "Danh từ thông thường 'egg' thêm '-s' thành 'eggs'." },
+                    { prompt: "a car", ans: "cars", meaning: "một chiếc xe hơi → những chiếc xe hơi", hint: "Add -s", explanation: "Danh từ thông thường 'car' thêm '-s' thành 'cars'." },
+                    { prompt: "an orange", ans: "oranges", meaning: "một quả cam → những quả cam", hint: "Ends in -e, add -s", explanation: "Danh từ tận cùng là '-e' (orange) thêm '-s' thành 'oranges'." },
+                    { prompt: "a house", ans: "houses", meaning: "một ngôi nhà → những ngôi nhà", hint: "Ends in -e, add -s", explanation: "Danh từ tận cùng là '-e' (house) thêm '-s' thành 'houses'." },
+                    { prompt: "a student", ans: "students", meaning: "một học sinh → những học sinh", hint: "Add -s", explanation: "Danh từ đếm được số ít 'student' thêm '-s' thành 'students'." },
+                    { prompt: "a class", ans: "classes", meaning: "một lớp học → những lớp học", hint: "Ends in -ss, add -es", explanation: "Danh từ tận cùng là '-ss' (class) phải thêm '-es' thành 'classes'." },
+                    { prompt: "a cat", ans: "cats", meaning: "một con mèo → những con mèo", hint: "Add -s", explanation: "Danh từ 'cat' thêm '-s' thành 'cats'." },
+                    { prompt: "a watch", ans: "watches", meaning: "một chiếc đồng hồ → những chiếc đồng hồ", hint: "Ends in -ch, add -es", explanation: "Danh từ tận cùng là '-ch' (watch) thêm '-es' thành 'watches'." },
+                    { prompt: "a dish", ans: "dishes", meaning: "một cái đĩa → những cái đĩa", hint: "Ends in -sh, add -es", explanation: "Danh từ tận cùng là '-sh' (dish) thêm '-es' thành 'dishes'." },
+                    { prompt: "a quiz", ans: "quizzes", meaning: "một bài đố → những bài đố", hint: "Double z and add -es", explanation: "Danh từ 'quiz' nhân đôi chữ 'z' rồi thêm '-es' thành 'quizzes'." },
+                    { prompt: "a tomato", ans: "tomatoes", meaning: "một quả cà chua → những quả cà chua", hint: "Ends in -o, add -es", explanation: "Danh từ tận cùng bằng '-o' (tomato) thêm '-es' thành 'tomatoes'." },
+                    { prompt: "a leaf", ans: "leaves", meaning: "một chiếc lá → những chiếc lá", hint: "Ends in -f, change to -ves", explanation: "Danh từ tận cùng bằng '-f' (leaf) đổi thành '-ves' thành 'leaves'." },
+                    { prompt: "a wife", ans: "wives", meaning: "một người vợ → những người vợ", hint: "Ends in -fe, change to -ves", explanation: "Danh từ tận cùng bằng '-fe' (wife) đổi thành '-ves' thành 'wives'." },
+                    { prompt: "a country", ans: "countries", meaning: "một đất nước → những đất nước", hint: "Ends in consonant + y, change to -ies", explanation: "Phụ âm + y (country) đổi 'y' thành 'i' rồi thêm '-es' thành 'countries'." },
+                    { prompt: "a key", ans: "keys", meaning: "một chiếc chìa khóa → những chiếc chìa khóa", hint: "Ends in vowel + y, add -s", explanation: "Nguyên âm + y (key) chỉ cần thêm '-s' thành 'keys'." },
+                    { prompt: "a policeman", ans: "policemen", meaning: "một cảnh sát nam → những cảnh sát nam", hint: "Irregular noun change a to e", explanation: "Danh từ bất quy tắc 'man' chuyển thành 'men', nên 'policeman' thành 'policemen'." },
+                    { prompt: "a washer-woman", ans: "washer-women", meaning: "một người phụ nữ giặt thuê → những người phụ nữ giặt thuê", hint: "Compound noun change woman to women", explanation: "Danh từ ghép 'woman' đổi thành 'women'." },
+                    { prompt: "an ox", ans: "oxen", meaning: "một con bò đực → những con bò đực", hint: "Irregular plural ending in -en", explanation: "Danh từ bất quy tắc 'ox' thêm '-en' thành 'oxen'." },
+                    { prompt: "a child", ans: "children", meaning: "một đứa trẻ → những đứa trẻ", hint: "Irregular plural child -> children", explanation: "Danh từ bất quy tắc 'child' đổi thành 'children'." },
+                    { prompt: "a tooth", ans: "teeth", meaning: "một chiếc răng → những chiếc răng", hint: "Irregular plural oo -> ee", explanation: "Danh từ bất quy tắc thay 'oo' thành 'ee' (tooth -> teeth)." },
+                    { prompt: "a goose", ans: "geese", meaning: "một con ngỗng → những con ngỗng", hint: "Irregular plural oo -> ee", explanation: "Danh từ bất quy tắc thay 'oo' thành 'ee' (goose -> geese)." }
+                ]
+            },
+            {
+                id: 2,
+                title: "EX2",
+                desc: "Viết dạng số nhiều",
+                items: [
+                    { full: "These (person) ________ are protesting against the president.", keyword: "person", ans: "people", meaning: "Những người này đang biểu tình chống lại tổng thống.", hint: "Irregular plural noun.", explanation: "'Person' là danh từ bất quy tắc có dạng số nhiều là 'people'." },
+                    { full: "The (woman) ________ over there want to meet the manager.", keyword: "woman", ans: "women", meaning: "Những người phụ nữ đằng kia muốn gặp quản lý.", hint: "Change a to e.", explanation: "'Woman' chuyển chữ 'a' thành 'e' thành 'women'." },
+                    { full: "My (child) ________ hate eating pasta.", keyword: "child", ans: "children", meaning: "Những đứa con của tôi ghét ăn mỳ ống.", hint: "Irregular plural ending in -ren.", explanation: "'Child' chuyển thành số nhiều là 'children'." },
+                    { full: "I am ill. My (foot) ________ hurt.", keyword: "foot", ans: "feet", meaning: "Tôi bị ốm. Đôi bàn chân của tôi đau.", hint: "oo changes to ee.", explanation: "'Foot' đổi 'oo' thành 'ee' thành 'feet'." },
+                    { full: "Muslims kill (sheep) ________ in a religious celebration.", keyword: "sheep", ans: "sheep", meaning: "Người theo đạo Hồi giết cừu trong lễ kỷ niệm tôn giáo.", hint: "Unchanged in plural form.", explanation: "'Sheep' giữ nguyên dạng ở số nhiều." },
+                    { full: "I brush my (tooth) ________ three times a day.", keyword: "tooth", ans: "teeth", meaning: "Tôi đánh răng ba lần một ngày.", hint: "oo changes to ee.", explanation: "'Tooth' đổi 'oo' thành 'ee' thành 'teeth'." },
+                    { full: "The (student ) ________ are doing the exercise right now.", keyword: "student", ans: "students", meaning: "Các học sinh đang làm bài tập ngay bây giờ.", hint: "Regular noun, add -s.", explanation: "Danh từ thông thường 'student' thêm '-s' thành 'students'." },
+                    { full: "The (fish) ________ I bought are in the fridge.", keyword: "fish", ans: "fish", meaning: "Số cá tôi mua ở trong tủ lạnh.", hint: "Unchanged in plural form.", explanation: "'Fish' giữ nguyên dạng số nhiều là 'fish'." },
+                    { full: "They are sending some (man) ________ to fix the roof.", keyword: "man", ans: "men", meaning: "Họ đang cử một số người đàn ông đến sửa mái nhà.", hint: "Change a to e.", explanation: "'Man' đổi thành 'men'." },
+                    { full: "Most (housewife) ________ work more than ten hours a day at home.", keyword: "housewife", ans: "housewives", meaning: "Hầu hết các bà nội trợ làm việc hơn mười tiếng một ngày ở nhà.", hint: "Ends in -fe, change to -ves.", explanation: "Tận cùng '-fe' (housewife) đổi thành '-ves' thành 'housewives'." },
+                    { full: "Where did you put the (knife) ________?", keyword: "knife", ans: "knives", meaning: "Bạn đã cất những con dao ở đâu?", hint: "Ends in -fe.", explanation: "'Knife' đổi thành 'knives'." },
+                    { full: "(Goose) ________ like water.", keyword: "Goose", ans: "Geese", meaning: "Những con ngỗng thích nước.", hint: "Irregular plural goose -> geese.", explanation: "'Goose' đổi thành 'Geese'." },
+                    { full: "(Piano) ________ are expensive", keyword: "Piano", ans: "Pianos", meaning: "Những chiếc đàn piano thì đắt.", hint: "Musical instrument ending in vowel + o, add -s.", explanation: "Danh từ âm nhạc tận cùng nguyên âm + o (piano) thêm '-s' thành 'pianos'." },
+                    { full: "Some (policeman) ________ came to arrest him.", keyword: "policeman", ans: "policemen", meaning: "Một vài cảnh sát đã đến bắt giữ anh ta.", hint: "man changes to men.", explanation: "'Policeman' đổi thành 'policemen'." },
+                    { full: "- Where is my (luggage) ________?- In the car!", keyword: "luggage", ans: "luggage", meaning: "- Hành lý của tôi đâu? - Ở trong xe ô tô!", hint: "Uncountable noun, no plural form.", explanation: "'Luggage' là danh từ không đếm được nên không đổi số nhiều." }
+                ]
+            },
+            {
+                id: 3,
+                title: "EX3",
+                desc: "Countable & Uncountable Nouns (Kéo thả)",
+                words: [
+                    "Person", "Smoke", "Water", "Sugar", "Car", "Tomato", "Dog", "Tea", "Apple", "Class", "Beer", "Soup", 
+                    "Doctor", "Butter", "Cheese", "House", "Housework", "Pen", "Cup", "Bread", "Happiness", "Bus", "Map", 
+                    "Help", "Information", "Book", "Orange", "Window", "Advice", "Boy", "Hair", "News", "Box", "Piano", "Boy", "Leaf"
+                ],
+                correctCounts: [
+                    "Person", "Car", "Tomato", "Dog", "Apple", "Class", "Doctor", "House", "Pen", "Cup", "Bus", "Map", "Book", "Orange", "Window", "Boy", "Box", "Piano", "Boy", "Leaf"
+                ],
+                correctUncounts: [
+                    "Smoke", "Water", "Sugar", "Tea", "Beer", "Soup", "Butter", "Cheese", "Housework", "Bread", "Happiness", "Help", "Information", "Advice", "Hair", "News"
+                ],
+                meaning: "Phân loại danh từ đếm được và không đếm được bằng cách kéo thả vào cột tương ứng.",
+                hint: "Countable can take numbers/articles (a/an). Uncountable cannot be counted directly.",
+                explanation: "Danh từ đếm được (Countable) có thể đếm bằng số hoặc a/an. Danh từ không đếm được (Uncountable) chỉ chất lỏng, chất khí, khái niệm trừu tượng."
+            },
+            {
+                id: 4,
+                title: "EX4",
+                desc: "Điền There is / There are",
+                items: [
+                    { prompt: "………………..a vase on the table", ans: "There is", meaning: "Có một cái bình hoa ở trên bàn", hint: "Look at singular or plural noun.", explanation: "'A vase' là danh từ số ít nên dùng 'There is'." },
+                    { prompt: "………………..a lot of books on the shelf", ans: "There are", meaning: "Có rất nhiều sách ở trên kệ", hint: "Look at singular or plural noun.", explanation: "'A lot of books' là danh từ số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..12 cushions on the sofa", ans: "There are", meaning: "Có 12 chiếc gối tựa trên ghế sofa", hint: "Look at singular or plural noun.", explanation: "'12 cushions' là số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..a big wardrobe in my sister’s bedroom", ans: "There is", meaning: "Có một tủ quần áo lớn trong phòng ngủ của chị gái tôi", hint: "Look at singular or plural noun.", explanation: "'A big wardrobe' là số ít nên dùng 'There is'." },
+                    { prompt: "………………..many children in the yard", ans: "There are", meaning: "Có rất nhiều đứa trẻ ở trong sân", hint: "Look at singular or plural noun.", explanation: "'Many children' là số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..no cakes left on the table", ans: "There are", meaning: "Không còn cái bánh nào ở trên bàn", hint: "Look at singular or plural noun.", explanation: "'Cakes' là danh từ số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..a laptop on the desk", ans: "There is", meaning: "Có một chiếc máy tính xách tay trên bàn làm việc", hint: "Look at singular or plural noun.", explanation: "'A laptop' là số ít nên dùng 'There is'." },
+                    { prompt: "………………..a lot of noisy children in the classroom", ans: "There are", meaning: "Có rất nhiều đứa trẻ ồn ào trong lớp học", hint: "Look at singular or plural noun.", explanation: "'Children' là số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..a little milk on the table", ans: "There is", meaning: "Có một ít sữa ở trên bàn", hint: "Look at singular or plural noun.", explanation: "'Milk' là danh từ không đếm được nên dùng 'There is'." },
+                    { prompt: "………………..a few difficulf proplems on the quiz", ans: "There are", meaning: "Có một vài bài toán khó trong bài kiểm tra", hint: "Look at singular or plural noun.", explanation: "'Problems' là số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..mice in the kitchen", ans: "There are", meaning: "Có những con chuột trong nhà bếp", hint: "Look at singular or plural noun.", explanation: "'Mice' là số nhiều (mouse) nên dùng 'There are'." },
+                    { prompt: "………………..a lot of salt in this sauce", ans: "There is", meaning: "Có rất nhiều muối trong loại nước sốt này", hint: "Look at singular or plural noun.", explanation: "'Salt' là danh từ không đếm được nên dùng 'There is'." },
+                    { prompt: "………………..rubbish on the floor", ans: "There is", meaning: "Có rác ở trên sàn nhà", hint: "Look at singular or plural noun.", explanation: "'Rubbish' là danh từ không đếm được nên dùng 'There is'." },
+                    { prompt: "………………..some dicrectionaries in the classroom", ans: "There are", meaning: "Có một vài cuốn từ điển trong lớp học", hint: "Look at singular or plural noun.", explanation: "'Dictionaries' là số nhiều nên dùng 'There are'." },
+                    { prompt: "………………..a museum next to the park", ans: "There is", meaning: "Có một bảo tàng bên cạnh công viên", hint: "Look at singular or plural noun.", explanation: "'A museum' là số ít nên dùng 'There is'." }
+                ]
+            },
+            {
+                id: 5,
+                title: "EX5",
+                desc: "Khoanh đáp án đúng (Multiple Choice)",
+                items: [
+                    { sentence: "any pets in our school.", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có con vật nuôi nào ở trường chúng tôi.", hint: "Plural noun 'pets'", explanation: "'Pets' là danh từ số nhiều, câu phủ định dùng 'There aren't'." },
+                    { sentence: "tables for all the guests", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có bàn cho tất cả các vị khách", hint: "Plural noun 'tables'", explanation: "'Tables' là danh từ số nhiều dùng 'There aren't'." },
+                    { sentence: "furniture in this room", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không có đồ đạc trong căn phòng này", hint: "Uncountable noun 'furniture'", explanation: "'Furniture' là danh từ không đếm được (được xem như số ít) dùng 'There isn't'." },
+                    { sentence: "police officers on the streets", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có cảnh sát ở trên các đường phố", hint: "Plural noun 'police officers'", explanation: "'Police officers' là số nhiều dùng 'There aren't'." },
+                    { sentence: "time for this", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không có thời gian cho việc này", hint: "Uncountable noun 'time'", explanation: "'Time' là không đếm được dùng 'There isn't'." },
+                    { sentence: "any cookies left!", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không còn chiếc bánh quy nào!", hint: "Plural noun 'cookies'", explanation: "'Cookies' là số nhiều dùng 'There aren't'." },
+                    { sentence: "a place for us to stay", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không có chỗ để chúng ta ở lại", hint: "Singular noun 'a place'", explanation: "'A place' là số ít dùng 'There isn't'." },
+                    { sentence: "any jam left!", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không còn chút mứt nào!", hint: "Uncountable noun 'jam'", explanation: "'Jam' là không đếm được dùng 'There isn't'." },
+                    { sentence: "three telephones at the airport", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có ba chiếc điện thoại ở sân bay", hint: "Plural number 'three'", explanation: "'Three telephones' là số nhiều dùng 'There aren't'." },
+                    { sentence: "lots of computers in Room 202", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có nhiều máy tính ở Phòng 202", hint: "Plural noun 'computers'", explanation: "'Computers' là số nhiều dùng 'There aren't'." },
+                    { sentence: "many people in the hall", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có nhiều người ở sảnh", hint: "Plural noun 'people'", explanation: "'People' là số nhiều dùng 'There aren't'." },
+                    { sentence: "any eggs left!", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không còn quả trứng nào!", hint: "Plural noun 'eggs'", explanation: "'Eggs' là số nhiều dùng 'There aren't'." },
+                    { sentence: "eight children in the school", options: ["There isn't", "There aren't"], ans: "There aren't", meaning: "Không có tám đứa trẻ ở trường", hint: "Plural noun 'children'", explanation: "'Children' là số nhiều dùng 'There aren't'." },
+                    { sentence: "a horse in the field", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không có con ngựa nào trên cánh đồng", hint: "Singular noun 'a horse'", explanation: "'A horse' là số ít dùng 'There isn't'." },
+                    { sentence: "any water in the swimming pool", options: ["There isn't", "There aren't"], ans: "There isn't", meaning: "Không có chút nước nào trong hồ bơi", hint: "Uncountable noun 'water'", explanation: "'Water' là không đếm được dùng 'There isn't'." }
+                ]
+            },
+            {
+                id: 6,
+                title: "EX6",
+                desc: "Viết lại câu",
+                items: [
+                    { prompt: "There/ two chairs/ front of/ table/ room.", ans: "There are two chairs in front of the table in the room.", meaning: "Có hai chiếc ghế ở phía trước cái bàn trong phòng.", hint: "Use 'There are', add articles.", explanation: "Cấu trúc: There are + [danh từ số nhiều] + [nơi chốn]." },
+                    { prompt: "There/ a dustbin/ near my bed.", ans: "There is a dustbin near my bed.", meaning: "Có một thùng rác gần giường của tôi.", hint: "Use 'There is'.", explanation: "Cấu trúc: There is + a dustbin + near my bed." },
+                    { prompt: "There/ five French students/ his class.", ans: "There are five French students in his class.", meaning: "Có năm học sinh người Pháp trong lớp của anh ấy.", hint: "Use 'There are'.", explanation: "Cấu trúc: There are + five French students + in his class." },
+                    { prompt: "There/ a new restaurant/ center of town/ sell Korea food.", ans: "There is a new restaurant in the center of town that sells Korean food.", meaning: "Có một nhà hàng mới ở trung tâm thị trấn bán đồ ăn Hàn Quốc.", hint: "Use 'There is'.", explanation: "Sử dụng mệnh đề quan hệ hoặc cụm từ bổ nghĩa cho nhà hàng." },
+                    { prompt: "There/ four other people/ are/ still/ arrive.", ans: "There are four other people still to arrive.", meaning: "Vẫn còn bốn người khác chưa đến.", hint: "Check verb forms.", explanation: "Sử dụng 'There are' với dạng động từ nguyên mẫu có 'to'." },
+                    { prompt: "There/ not/ a freezer/ his table.", ans: "There is not a freezer on his table.", meaning: "Không có tủ đông ở trên bàn của anh ấy.", hint: "Use negative singular.", explanation: "Dạng phủ định số ít: There is not + a freezer." },
+                    { prompt: "there/ any cheese/ that sandwich?", ans: "Is there any cheese in that sandwich?", meaning: "Có chút phô mai nào trong chiếc bánh mì kẹp đó không?", hint: "Form a question with Is there.", câuHoi: true, explanation: "Câu hỏi với danh từ không đếm được: Is there any cheese...?" },
+                    { prompt: "there/ any clients/ store?", ans: "Are there any clients in the store?", meaning: "Có vị khách hàng nào trong cửa hàng không?", hint: "Form a question with Are there.", câuHoi: true, explanation: "Câu hỏi với danh từ số nhiều đếm được: Are there any clients...?" },
+                    { prompt: "There/ no petrol/ the motorbike.", ans: "There is no petrol in the motorbike.", meaning: "Không có xăng trong xe máy.", hint: "Use 'There is no'.", explanation: "Diễn tả sự phủ định bằng 'There is no' với 'petrol'." },
+                    { prompt: "There/ no milk/ left/ the bottle.", ans: "There is no milk left in the bottle.", meaning: "Không còn chút sữa nào trong chai.", hint: "Use 'There is no'.", explanation: "Diễn tả không còn sữa: There is no milk left..." }
+                ]
+            }
+        ];
+
+        let state = {
+            currentEx: 0,
+            answers: JSON.parse(localStorage.getItem('grammar_answers_v5')) || {},
+            timer: 0,
+            isRunning: true,
+            isFinished: false,
+            ex3State: JSON.parse(localStorage.getItem('grammar_ex3_v6')) || { pool: [...exercises[2].words], countable: [], uncountable: [] }
+        };
+
+        // Timer interval
+        setInterval(() => {
+            if (state.isRunning) {
+                state.timer++;
+                const min = Math.floor(state.timer / 60);
+                const sec = state.timer % 60;
+                document.getElementById('timer').innerText = `⏱️ Time: ${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function saveState() {
+            localStorage.setItem('grammar_answers_v5', JSON.stringify(state.answers));
+            localStorage.setItem('grammar_ex3_v6', JSON.stringify(state.ex3State));
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar');
+            nav.innerHTML = exercises.map((ex, index) => `
+                <button onclick="switchEx(${index})" class="px-4 py-2.5 rounded-2xl font-bold text-sm whitespace-nowrap transition-all shadow-sm ${state.currentEx === index ? 'bg-pink-600 text-white shadow-md scale-105' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'}">
+                    ${ex.title}: ${ex.desc}
+                </button>
+            `).join('');
+        }
+
+        function switchEx(index) {
+            state.currentEx = index;
+            renderExercise();
+            renderSidebar();
+            updateProgress();
+        }
+
+        function nextExercise() {
+            if (state.currentEx < exercises.length - 1) {
+                switchEx(state.currentEx + 1);
+            }
+        }
+
+        function prevExercise() {
+            if (state.currentEx > 0) {
+                switchEx(state.currentEx - 1);
+            }
+        }
+
+        function updateProgress() {
+            const percent = ((state.currentEx + 1) / exercises.length) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            updateLiveScore();
+        }
+
+        function updateLiveScore() {
+            let correctCount = 0;
+            for (let exIdx = 0; exIdx < exercises.length; exIdx++) {
+                if (exIdx === 2) {
+                    state.ex3State.countable.forEach(w => { if(exercises[2].correctCounts.includes(w)) correctCount++; });
+                    state.ex3State.uncountable.forEach(w => { if(exercises[2].correctUncounts.includes(w)) correctCount++; });
+                } else {
+                    exercises[exIdx].items.forEach((item, itemIdx) => {
+                        const key = `${exIdx}-${itemIdx}`;
+                        const userAns = (state.answers[key] || "").trim().toLowerCase();
+                        const correctAns = item.ans.toLowerCase();
+                        if (userAns && userAns === correctAns) {
+                            correctCount++;
+                        }
+                    });
+                }
+            }
+            document.getElementById('score-live').innerText = `🎯 Correct: ${correctCount}`;
+        }
+
+        function isCompletedAllExercises() {
+            for (let i = 0; i < exercises[0].items.length; i++) {
+                if (!state.answers[`0-${i}`] || state.answers[`0-${i}`].trim() === "") return false;
+            }
+            for (let i = 0; i < exercises[1].items.length; i++) {
+                if (!state.answers[`1-${i}`] || state.answers[`1-${i}`].trim() === "") return false;
+            }
+            if (state.ex3State.pool.length > 0) return false;
+            for (let i = 0; i < exercises[3].items.length; i++) {
+                if (!state.answers[`3-${i}`] || state.answers[`3-${i}`].trim() === "") return false;
+            }
+            for (let i = 0; i < exercises[4].items.length; i++) {
+                if (!state.answers[`4-${i}`] || state.answers[`4-${i}`].trim() === "") return false;
+            }
+            for (let i = 0; i < exercises[5].items.length; i++) {
+                if (!state.answers[`5-${i}`] || state.answers[`5-${i}`].trim() === "") return false;
+            }
+            return true;
+        }
+
+        function renderExercise() {
+            const container = document.getElementById('content');
+            const ex = exercises[state.currentEx];
+            
+            let html = `<div class="mb-6"><h2 class="text-2xl md:text-3xl font-bold font-baloo text-pink-600 dark:text-pink-400">${ex.title}: ${ex.desc}</h2></div>`;
+
+            if (state.currentEx === 0) {
+                html += `<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">`;
+                ex.items.forEach((item, idx) => {
+                    const key = `0-${idx}`;
+                    const val = state.answers[key] || '';
+                    html += `
+                        <div class="p-3 bg-white dark:bg-slate-700/60 rounded-2xl border border-slate-200 dark:border-slate-600 shadow-sm flex items-center justify-between gap-2">
+                            <span class="font-semibold text-sm">${idx + 1}. ${item.prompt} →</span>
+                            <input type="text" id="input-${key}" value="${val}" oninput="saveInput(0, ${idx}, this.value)" placeholder="answer..." class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-500 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                        </div>`;
+                });
+                html += `</div>`;
+            } else if (state.currentEx === 1) {
+                html += `<div class="space-y-3">`;
+                ex.items.forEach((item, idx) => {
+                    const key = `1-${idx}`;
+                    const val = state.answers[key] || '';
+                    html += `
+                        <div class="p-3.5 bg-white dark:bg-slate-700/60 rounded-2xl border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span class="font-medium text-sm sm:text-base">${idx + 1}. ${item.full}</span>
+                            <input type="text" id="input-${key}" value="${val}" oninput="saveInput(1, ${idx}, this.value)" placeholder="plural form..." class="w-full sm:w-40 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-500 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                        </div>`;
+                });
+                html += `</div>`;
+            } else if (state.currentEx === 2) {
+                html += `<p class="text-sm text-slate-500 dark:text-slate-400 mb-4 font-medium">💡 Kéo thả từ vựng vào đúng cột Danh từ đếm được hoặc Không đếm được (hoặc bấm vào từ để di chuyển).</p>`;
+                html += `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">`;
+                
+                // Word Pool
+                html += `
+                    <div class="p-4 bg-slate-100 dark:bg-slate-700/40 rounded-2xl border border-slate-300 dark:border-slate-600 drop-zone" ondragover="allowDrop(event)" ondragleave="removeDropStyle(event)" ondrop="dropWord(event, 'pool')">
+                        <h3 class="font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center justify-between">📦 Kho từ vựng <span class="text-xs bg-slate-200 dark:bg-slate-600 px-2 py-0.5 rounded-full">${state.ex3State.pool.length}</span></h3>
+                        <div class="flex flex-wrap gap-2">`;
+                state.ex3State.pool.forEach(w => {
+                    html += `<div draggable="true" ondragstart="drag(event, '${w}', 'pool')" onclick="clickMoveWord('${w}', 'pool')" class="drag-item px-3 py-1.5 bg-white dark:bg-slate-600 text-xs rounded-xl shadow border border-slate-200 dark:border-slate-500 hover:bg-emerald-50 dark:hover:bg-slate-500 font-medium">${w}</div>`;
+                });
+                html += `</div></div>`;
+
+                // Countable
+                html += `
+                    <div class="p-4 bg-emerald-50 dark:bg-emerald-950/20 rounded-2xl border border-emerald-300 dark:border-emerald-800 drop-zone" ondragover="allowDrop(event)" ondragleave="removeDropStyle(event)" ondrop="dropWord(event, 'countable')">
+                        <h3 class="font-bold text-emerald-700 dark:text-emerald-400 mb-3 flex items-center justify-between">🍏 Countable Nouns <span class="text-xs bg-emerald-200 dark:bg-emerald-900 px-2 py-0.5 rounded-full">${state.ex3State.countable.length}</span></h3>
+                        <div class="flex flex-wrap gap-2">`;
+                state.ex3State.countable.forEach(w => {
+                    html += `<div draggable="true" ondragstart="drag(event, '${w}', 'countable')" onclick="clickMoveWord('${w}', 'countable')" class="drag-item px-3 py-1.5 bg-emerald-600 text-white text-xs rounded-xl shadow hover:bg-emerald-700 font-medium">${w}</div>`;
+                });
+                html += `</div></div>`;
+
+                // Uncountable
+                html += `
+                    <div class="p-4 bg-pink-50 dark:bg-pink-950/20 rounded-2xl border border-pink-300 dark:border-pink-800 drop-zone" ondragover="allowDrop(event)" ondragleave="removeDropStyle(event)" ondrop="dropWord(event, 'uncountable')">
+                        <h3 class="font-bold text-pink-700 dark:text-pink-400 mb-3 flex items-center justify-between">💧 Uncountable Nouns <span class="text-xs bg-pink-200 dark:bg-pink-900 px-2 py-0.5 rounded-full">${state.ex3State.uncountable.length}</span></h3>
+                        <div class="flex flex-wrap gap-2">`;
+                state.ex3State.uncountable.forEach(w => {
+                    html += `<div draggable="true" ondragstart="drag(event, '${w}', 'uncountable')" onclick="clickMoveWord('${w}', 'uncountable')" class="drag-item px-3 py-1.5 bg-pink-600 text-white text-xs rounded-xl shadow hover:bg-pink-700 font-medium">${w}</div>`;
+                });
+                html += `</div></div>`;
+
+                html += `</div>`;
+            } else if (state.currentEx === 3) {
+                html += `<div class="space-y-3">`;
+                ex.items.forEach((item, idx) => {
+                    const key = `3-${idx}`;
+                    const val = state.answers[key] || '';
+                    html += `
+                        <div class="p-3.5 bg-white dark:bg-slate-700/60 rounded-2xl border border-slate-200 dark:border-slate-600 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span class="font-medium text-sm sm:text-base">${idx + 1}. ${item.prompt}</span>
+                            <input type="text" id="input-${key}" value="${val}" oninput="saveInput(3, ${idx}, this.value)" placeholder="There is / There are" class="w-full sm:w-48 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-500 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                        </div>`;
+                });
+                html += `</div>`;
+            } else if (state.currentEx === 4) {
+                html += `<div class="space-y-4">`;
+                ex.items.forEach((item, idx) => {
+                    const key = `4-${idx}`;
+                    const currentSelected = state.answers[key] || '';
+                    html += `
+                        <div class="p-4 bg-white dark:bg-slate-700/60 rounded-2xl border border-slate-200 dark:border-slate-600 shadow-sm">
+                            <p class="font-medium mb-2 text-sm sm:text-base">${idx + 1}. (...) ${item.sentence}</p>
+                            <div class="flex flex-wrap gap-4">`;
+                    item.options.forEach(opt => {
+                        const checked = currentSelected === opt ? 'checked' : '';
+                        html += `
+                            <label class="flex items-center gap-2 cursor-pointer bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                                <input type="radio" name="ex5-${idx}" value="${opt}" ${checked} onchange="saveRadio(4, ${idx}, '${opt}')" class="text-pink-600 focus:ring-pink-500">
+                                <span class="text-sm font-semibold">${opt}</span>
+                            </label>`;
+                    });
+                    html += `</div></div>`;
+                });
+                html += `</div>`;
+            } else if (state.currentEx === 5) {
+                html += `<div class="space-y-4">`;
+                ex.items.forEach((item, idx) => {
+                    const key = `5-${idx}`;
+                    const val = state.answers[key] || '';
+                    html += `
+                        <div class="p-4 bg-white dark:bg-slate-700/60 rounded-2xl border border-slate-200 dark:border-slate-600 shadow-sm">
+                            <p class="font-semibold text-emerald-700 dark:text-emerald-400 mb-2 text-sm">${idx + 1}. ${item.prompt}</p>
+                            <textarea id="input-${key}" oninput="saveInput(5, ${idx}, this.value)" placeholder="Write the complete sentence here..." rows="2" class="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-500 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-pink-500 outline-none">${val}</textarea>
+                        </div>`;
+                });
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Drag and Drop handlers for EX3
+        function drag(ev, word, fromLoc) {
+            ev.dataTransfer.setData("text/plain", JSON.stringify({ word, fromLoc }));
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+
+        function removeDropStyle(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+
+        function dropWord(ev, targetLoc) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            const data = JSON.parse(ev.dataTransfer.getData("text/plain"));
+            moveWordAction(data.word, data.fromLoc, targetLoc);
+        }
+
+        function clickMoveWord(word, fromLoc) {
+            let targetLoc = 'pool';
+            if (fromLoc === 'pool') targetLoc = 'countable';
+            else if (fromLoc === 'countable') targetLoc = 'uncountable';
+            else if (fromLoc === 'uncountable') targetLoc = 'pool';
+            moveWordAction(word, fromLoc, targetLoc);
+        }
+
+        function moveWordAction(word, fromLoc, targetLoc) {
+            if (fromLoc === targetLoc) return;
+            if (fromLoc === 'pool') state.ex3State.pool = state.ex3State.pool.filter(w => w !== word);
+            else if (fromLoc === 'countable') state.ex3State.countable = state.ex3State.countable.filter(w => w !== word);
+            else if (fromLoc === 'uncountable') state.ex3State.uncountable = state.ex3State.uncountable.filter(w => w !== word);
+
+            if (targetLoc === 'pool') state.ex3State.pool.push(word);
+            else if (targetLoc === 'countable') state.ex3State.countable.push(word);
+            else if (targetLoc === 'uncountable') state.ex3State.uncountable.push(word);
+
+            saveState();
+            renderExercise();
+            updateLiveScore();
+        }
+
+        function saveInput(exIdx, itemIdx, val) {
+            const key = `${exIdx}-${itemIdx}`;
+            state.answers[key] = val;
+            saveState();
+            updateLiveScore();
+        }
+
+        function saveRadio(exIdx, itemIdx, val) {
+            const key = `${exIdx}-${itemIdx}`;
+            state.answers[key] = val;
+            saveState();
+            updateLiveScore();
+        }
+
+        function showCurrentHint() {
+            const ex = exercises[state.currentEx];
+            if (state.currentEx === 2) {
+                showAlert(ex.hint, `Hint: ${ex.title}`, "🔍");
+            } else {
+                showAlert(`Hãy xem kỹ hình thái danh từ hoặc cấu trúc câu của mục ${ex.title}!`, `Hint: ${ex.title}`, "🔍");
+            }
+        }
+
+        function showCurrentAnswer() {
+            if (!isCompletedAllExercises()) {
+                showAlert("Bạn cần phải hoàn thành hết tất cả các bài tập trong ứng dụng trước khi có thể xem đáp án nhé!", "⚠️ Chưa hoàn thành", "⚠️");
+                return;
+            }
+            const ex = exercises[state.currentEx];
+            if (state.currentEx === 2) {
+                state.ex3State.pool = [];
+                state.ex3State.countable = [...ex.correctCounts];
+                state.ex3State.uncountable = [...ex.correctUncounts];
+            } else {
+                ex.items.forEach((item, idx) => {
+                    const key = `${state.currentEx}-${idx}`;
+                    state.answers[key] = item.ans;
+                });
+            }
+            saveState();
+            renderExercise();
+            updateLiveScore();
+            showAlert("Đã hiển thị đáp án cho phần này!", "💡 Đáp án", "💡");
+        }
+
+        function resetCurrent() {
+            if (confirm("Are you sure you want to reset this section?")) {
+                if (state.currentEx === 2) {
+                    state.ex3State = { pool: [...exercises[2].words], countable: [], uncountable: [] };
+                } else {
+                    exercises[state.currentEx].items.forEach((_, idx) => {
+                        delete state.answers[`${state.currentEx}-${idx}`];
+                    });
+                }
+                saveState();
+                renderExercise();
+                updateLiveScore();
+            }
+        }
+
+        function checkCurrentPart() {
+            let correct = 0;
+            let total = 0;
+            const ex = exercises[state.currentEx];
+
+            if (state.currentEx === 2) {
+                total = ex.correctCounts.length + ex.correctUncounts.length;
+                state.ex3State.countable.forEach(w => { if(ex.correctCounts.includes(w)) correct++; });
+                state.ex3State.uncountable.forEach(w => { if(ex.correctUncounts.includes(w)) correct++; });
+            } else {
+                total = ex.items.length;
+                ex.items.forEach((item, idx) => {
+                    const key = `${state.currentEx}-${idx}`;
+                    const userVal = (state.answers[key] || "").trim().toLowerCase();
+                    if (userVal === item.ans.toLowerCase()) {
+                        correct++;
+                    }
+                });
+            }
+            showAlert(`Kết quả phần ${ex.title}: ${correct} / ${total} câu đúng!`, "📊 Kết quả", "🎯");
+        }
+
+        function checkAll() {
+            state.isRunning = false;
+            state.isFinished = true;
+            let results = {};
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+
+            exercises.forEach((ex, exIdx) => {
+                let correct = 0;
+                let total = 0;
+                if (exIdx === 2) {
+                    total = ex.correctCounts.length + ex.correctUncounts.length;
+                    state.ex3State.countable.forEach(w => { if(ex.correctCounts.includes(w)) correct++; });
+                    state.ex3State.uncountable.forEach(w => { if(ex.correctUncounts.includes(w)) correct++; });
+                } else {
+                    total = ex.items.length;
+                    ex.items.forEach((item, idx) => {
+                        const key = `${exIdx}-${idx}`;
+                        const userVal = (state.answers[key] || "").trim().toLowerCase();
+                        if (userVal === item.ans.toLowerCase()) {
+                            correct++;
+                        }
+                    });
+                }
+                results[ex.title] = `${correct}/${total}`;
+                totalCorrect += correct;
+                totalQuestions += total;
+            });
+
+            const accuracy = Math.round((totalCorrect / totalQuestions) * 100);
+            let rating = "";
+            let stars = "";
+            if (accuracy >= 95) { rating = "Excellent"; stars = "⭐⭐⭐⭐⭐"; }
+            else if (accuracy >= 90) { rating = "Very Good"; stars = "⭐⭐⭐⭐"; }
+            else if (accuracy >= 75) { rating = "Good Job"; stars = "⭐⭐⭐"; }
+            else if (accuracy >= 60) { rating = "Keep Practicing"; stars = "⭐⭐"; }
+            else { rating = "Try Again"; stars = "⭐"; }
+
+            const min = Math.floor(state.timer / 60);
+            const sec = state.timer % 60;
+            const timeStr = `${min} mins ${sec} secs`;
+            const wrongCount = totalQuestions - totalCorrect;
+
+            const container = document.getElementById('content');
+            container.innerHTML = `
+                <div class="text-center space-y-6">
+                    <h2 class="text-3xl font-bold font-baloo text-pink-600">🎉 Final Report Card 🎉</h2>
+                    <div class="text-2xl">${stars} <span class="font-bold">${rating}</span></div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-md max-w-xl mx-auto border border-emerald-200 dark:border-emerald-700 text-left space-y-2">
+                        <p class="flex justify-between font-semibold"><span>⏱️ Time taken:</span> <span>${timeStr}</span></p>
+                        <p class="flex justify-between font-semibold"><span>✅ Correct Answers:</span> <span>${totalCorrect} / ${totalQuestions}</span></p>
+                        <p class="flex justify-between font-semibold"><span>❌ Wrong Answers:</span> <span>${wrongCount}</span></p>
+                        <p class="flex justify-between font-semibold"><span>🎯 Accuracy:</span> <span class="text-emerald-600 font-bold">${accuracy}%</span></p>
+                        <hr class="my-2 border-slate-200 dark:border-slate-700">
+                        <div class="grid grid-cols-2 gap-2 text-sm pt-2">
+                            ${Object.entries(results).map(([k, v]) => `<div class="flex justify-between bg-slate-50 dark:bg-slate-700 px-3 py-1.5 rounded-xl font-bold"><span>${k}:</span> <span class="text-pink-600">${v}</span></div>`).join('')}
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-4 pt-2">
+                        <button onclick="renderReviewView()" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl shadow-lg hover:bg-indigo-700 transition-all">🔍 Review Answers & Explanations</button>
+                        <button onclick="location.reload()" class="px-6 py-3 bg-pink-600 text-white font-bold rounded-2xl shadow-lg hover:bg-pink-700 transition-all">🔄 Try Again</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReviewView() {
+            const container = document.getElementById('content');
+            let html = `
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center bg-pink-100 dark:bg-pink-950/40 p-4 rounded-2xl">
+                        <h2 class="text-2xl font-bold font-baloo text-pink-600">📖 Review All Answers & Meanings</h2>
+                        <button onclick="checkAll()" class="px-4 py-2 bg-slate-600 text-white rounded-xl font-bold text-sm">⬅️ Back to Scorecard</button>
+                    </div>
+            `;
+
+            exercises.forEach((ex, exIdx) => {
+                html += `<div class="bg-white dark:bg-slate-800 p-5 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 space-y-4">`;
+                html += `<h3 class="text-xl font-bold font-baloo text-emerald-600 dark:text-emerald-400">${ex.title}: ${ex.desc}</h3>`;
+
+                if (exIdx === 2) {
+                    let userCountsCorrect = state.ex3State.countable.filter(w => ex.correctCounts.includes(w)).length;
+                    let userUncountsCorrect = state.ex3State.uncountable.filter(w => ex.correctUncounts.includes(w)).length;
+                    let totalEx3Correct = userCountsCorrect + userUncountsCorrect;
+                    let totalEx3 = ex.correctCounts.length + ex.correctUncounts.length;
+                    let isEx3AllCorrect = totalEx3Correct === totalEx3;
+
+                    html += `
+                        <div class="p-4 rounded-2xl border ${isEx3AllCorrect ? 'border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/10' : 'border-rose-300 bg-rose-50/50 dark:bg-rose-950/10'} space-y-3">
+                            <div class="flex justify-between font-bold">
+                                <span>Phân loại Danh từ đếm được / Không đếm được</span>
+                                <span class="${isEx3AllCorrect ? 'text-emerald-600' : 'text-rose-600'}">${totalEx3Correct}/${totalEx3} đúng</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                <div class="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-xl">
+                                    <p class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">🍏 Countable Nouns chuẩn:</p>
+                                    <p>${ex.correctCounts.join(', ')}</p>
+                                </div>
+                                <div class="p-3 bg-pink-50 dark:bg-pink-950/30 rounded-xl">
+                                    <p class="font-bold text-pink-700 dark:text-pink-300 mb-1">💧 Uncountable Nouns chuẩn:</p>
+                                    <p>${ex.correctUncounts.join(', ')}</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 font-medium pt-1">💡 Giải thích: ${ex.explanation}</p>
+                        </div>
+                    `;
+                } else {
+                    html += `<div class="space-y-3">`;
+                    ex.items.forEach((item, idx) => {
+                        const key = `${exIdx}-${idx}`;
+                        const userAns = (state.answers[key] || "(Chưa trả lời)").trim();
+                        const correctAns = item.ans;
+                        const isCorrect = userAns.toLowerCase() === correctAns.toLowerCase();
+                        const promptText = item.prompt || item.full || item.sentence || "";
+
+                        html += `
+                            <div class="p-3.5 rounded-2xl border ${isCorrect ? 'border-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/10' : 'border-rose-300 bg-rose-50/50 dark:bg-rose-950/10'} text-sm flex flex-col gap-1.5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <span class="font-semibold">${idx + 1}. ${promptText}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${isCorrect ? 'bg-emerald-200 text-emerald-800' : 'bg-slate-200 text-slate-700'}">${isCorrect ? '✅ Đúng' : '✏️ Cần xem lại'}</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs pt-1">
+                                    <div><span class="font-bold text-slate-500">Bài làm của bạn:</span> <span class="${isCorrect ? 'text-emerald-700 font-bold' : 'text-slate-700 font-bold'}">${userAns}</span></div>
+                                    <div><span class="font-bold text-slate-500">Đáp án chuẩn:</span> <span class="text-emerald-600 font-bold">${correctAns}</span></div>
+                                </div>
+                                <div class="text-xs text-indigo-700 dark:text-indigo-300 font-bold">🇻🇳 Ý nghĩa tiếng Việt: ${item.meaning}</div>
+                                <div class="text-xs text-slate-600 dark:text-slate-400 font-medium">💡 Giải thích ngữ pháp: ${item.explanation}</div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        window.onload = function() {
+            renderSidebar();
+            renderExercise();
+            updateProgress();
+        };
+    </script>
+</body>
+</html>
